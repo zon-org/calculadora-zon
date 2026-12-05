@@ -1,0 +1,57 @@
+name: Task / Issue
+description: Create a task for development, infrastructure, bugfix, or reports/research/analysis.
+title: "[AREA] Concise task summary"
+projects: ["zon-org/1"]
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      description: Select the target area for this item.
+      options:
+        - docs
+        - Backend
+        - Frontend
+        - Infra
+    validations:
+      required: true
+
+  - type: dropdown
+    id: type
+    attributes:
+      label: Type
+      options:
+        - Feature
+        - Bug
+        - Report / Presentation / Analysis / Research
+        - Repo Documentation
+        - Refactor / Chore
+        - Infrastructure / Deploy
+    validations:
+      required: true
+
+  - type: textarea
+    id: context
+    attributes:
+      label: Context & Goal
+      description: Describe what needs to be done and why.
+      placeholder: E.g., Analyze routing engine trade-offs and document findings in a research report...
+    validations:
+      required: true
+
+  - type: textarea
+    id: acceptance_criteria
+    attributes:
+      label: Acceptance Criteria
+      description: Conditions required to mark this item as complete.
+      value: |
+        - [ ] Criterion 1
+        - [ ] Criterion 2
+    validations:
+      required: true
+
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notes & References (Optional)
+      description: Relevant links, files, endpoints, or dependencies.
