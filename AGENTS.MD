@@ -16,7 +16,7 @@ Before starting any task, read:
 - `.agents/skills/issue-creation/SKILL.md` when filing issues or sub-issues for tasks, bugs, edge cases, or follow-ups.
 - `.agents/skills/java-docs/SKILL.md` when generating or updating Javadoc and repository documentation.
 - `.github/PULL_REQUEST_TEMPLATE.md` whenever preparing a Pull Request.
-- Active issues and sub-issues in GitHub Project **Calculadora** (`https://github.com/orgs/zon-org/projects/1`) as the single source of truth for pending work.
+- Active issues and sub-issues in GitHub Project **Calculadora** (`https://github.com/orgs/zon-org/projects/1`) as the single source of truth for pending work. `PLAN-IMPLEMENTACION.md` is the technical contract only; it does not track status.
 
 If additional project skills exist under `.agents/skills/` (such as `java-springboot`, `java-springboot-testing`, or `error-handling-patterns`), check their `SKILL.md` when their scope matches the task.
 

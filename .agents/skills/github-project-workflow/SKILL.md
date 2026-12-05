@@ -13,7 +13,7 @@ Before starting work or GitHub actions, read the applicable skills in `.agents/s
 - `chained-pr` (`.agents/skills/chained-pr/SKILL.md`): when a change exceeds ~400 changed lines and needs splitting or a `size:exception` note.
 - `github-project-workflow` (`.agents/skills/github-project-workflow/SKILL.md`): when creating/updating issues, PRs, or items in GitHub Project **Calculadora** (`https://github.com/orgs/zon-org/projects/1`).
 
-Follow `AGENTS.MD` and `PLAN-IMPLEMENTACION.md` rules first if any skill example conflicts with this repository's setup.
+Follow `AGENTS.MD` and the technical contract in `PLAN-IMPLEMENTACION.md` first if any skill example conflicts with this repository's setup. Issue and stage status lives only in GitHub Project #1; do not reintroduce local status or pending markdown files.
 
 ## 2. Core Rules & Tooling
 * **Language:** Write all issue titles, issue descriptions, comments, and pull request descriptions in **English**. Keep commit subjects/bodies and code comments/Javadoc in **Spanish** as specified in `AGENTS.MD`.
@@ -25,7 +25,7 @@ Follow `AGENTS.MD` and `PLAN-IMPLEMENTACION.md` rules first if any skill example
 * **Code & Technical Documentation (`Backend`, `Frontend`, `Infra`):**
   * File the **Issue** in the corresponding code repository (`zon-org/<repo>`).
   * Keep technical, architecture, setup, and API/component documentation **inside its own repository**.
-  * Set the Project `Area` field to `Backend`, `Frontend`, or `Infra` so it appears under the **Codigo** view.
+  * Set the Project `Area` field to `back`, `front`, or `infra` so it appears under the **Codigo** view.
 * **Reports, Presentations, Analysis & Research (`docs`):**
   * Use the dedicated documentation repository (`zon-org/docs`) **only** for reports, presentations, feasibility/technical analysis, and research deliverables.
   * File the Issue there and set Project `Area` to `docs` so it appears under the **Gestion** view.
@@ -46,13 +46,14 @@ Follow `AGENTS.MD` and `PLAN-IMPLEMENTACION.md` rules first if any skill example
 
 * **Organization:** `zon-org`
 * **Project Number:** `1`
-* **Project Node ID:** `PENDING`
-* **Status Field ID:** `PENDING`
-  * `Todo` Option ID: `PENDING`
-  * `In Progress` Option ID: `PENDING`
-  * `Done` Option ID: `PENDING`
-* **Area Field ID:** `PENDING`
-  * `docs` Option ID: `PENDING`
-  * `Backend` Option ID: `PENDING`
-  * `Frontend` Option ID: `PENDING`
-  * `Infra` Option ID: `PENDING`
+* **Project Node ID:** `PVT_kwDOFbxVG84BurAm`
+* **Status Field ID:** `PVTSSF_lADOFbxVG84BurAmzhsuX_E`
+  * `Todo` Option ID: `f75ad846`
+  * `In Progress` Option ID: `47fc9ee4`
+  * `Done` Option ID: `98236657`
+* **Area Field ID:** `PVTSSF_lADOFbxVG84BurAmzhsubeI`
+  * `docs` Option ID: `49336a71`
+  * `back` Option ID: `469e1c00`
+  * `front` Option ID: `64f90b2e`
+  * `infra` Option ID: `8cf069d4`
+  * `testing` Option ID: `de5d27fd`

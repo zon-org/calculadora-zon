@@ -710,195 +710,17 @@ No real survey file exists. Create synthetic `samples/input-sample.csv` and `.xl
 - Offline bundle on a clean machine with the network off (B.6).
 - Synthetic files at 5k and 50k rows: no OOM, acceptable runtime, constant memory (streaming).
 
-## 16. Stages
+## 16. Stages and tracking
 
-Each stage lists its scope, how to try it, and when it is done. Every stage ends with `mvn verify` green (except Stage 0) and no unrelated refactor. Follow the TDD rule from 15.1 in every stage.
+Stage scope and status are tracked in GitHub Project #1 (Calculadora):
+<https://github.com/orgs/zon-org/projects/1>
 
-| Stage | Name | Depends on | Can start in parallel with |
-|---|---|---|---|
-| 0 | Deployment baseline + map services contracts | - | 1 |
-| 1 | Project skeleton + pure core | - | 0 |
-| 2 | End-to-end CSV flow, offline | 1 | - (after 1) |
-| 3 | Real maps: Photon + OSRM adapters | 0, 2 | 4 (after 0,2) |
-| 4 | XLSX support and CSV/XLSX parity | 2 | 3 (after 2) |
-| 5 | Optional offline bundle + bundled-services launcher | 0, 3, 4 | - (only if bundle selected) |
-| 6 | Hardening, smoke tests, docs | 3, 4 (5 if bundle selected) | - |
+- Remaining-stages parent: #15
+- Stage 3 (real maps close-out): #16
+- Stage 5 (optional offline bundle): #17
+- Stage 6 (hardening, smoke tests, docs): #18
 
-### 16.1 Stage checklist
-
-Use this checklist to track progress. Mark a stage done only when its "Done when" criteria and required checks pass.
-
-- [x] **Stage 0 - Deployment baseline + map services contracts** (`stage-0-deploy-baseline`) - [results and Stage 3 follow-up](docs/stage-0.md).
-- [x] **Stage 1 - Project skeleton + pure core** (`stage-1-project-core`) - independent; can run in parallel with Stage 0.
-- [x] **Stage 2 - End-to-end CSV flow, offline** (`stage-2-csv-offline`) - depends on Stage 1.
-- [ ] **Stage 3 - Real maps: Photon + OSRM adapters** (`stage-3-real-maps`) - depends on Stages 0 and 2; can run in parallel with Stage 4 once dependencies are done.
-- [x] **Stage 4 - XLSX support and CSV/XLSX parity** (`stage-4-xlsx-parity`) - integrated in `16a2c0b`; parity and XLSX input/output verified with the Maven-packaged JAR. See [Stage 4 documentation](docs/stage-4.md).
-- [ ] **Stage 5 - Optional offline bundle + bundled-services launcher** (`stage-5-offline-bundle`) - optional; depends on Stages 0, 3, 4; execute only if offline bundle packaging is selected.
-- [ ] **Stage 6 - Hardening, smoke tests, docs** (`stage-6-hardening-docs`) - depends on Stages 3, 4 and 5 only if bundle selected.
-
-**Stage 3 cannot be marked complete** until the pendientes in [docs/pendientes.md](docs/pendientes.md) are resolved: issues [#3](https://github.com/Mudo0/calculadora-zon/issues/3), [#4](https://github.com/Mudo0/calculadora-zon/issues/4), [#5](https://github.com/Mudo0/calculadora-zon/issues/5), [#6](https://github.com/Mudo0/calculadora-zon/issues/6), [#7](https://github.com/Mudo0/calculadora-zon/issues/7) and [#9](https://github.com/Mudo0/calculadora-zon/issues/9). The real-services smoke (#3) is mandatory; fixture-based tests do not replace it.
-
-### 16.2 Standard stage execution protocol (team prompt)
-
-Use this prompt/protocol when assigning any stage to a teammate. Replace placeholders before sending.
-
-```text
-Tarea: Implementar Stage <N> - <Nombre> del proyecto ZON Calculadora.
-
-Contexto obligatorio:
-- Leer `PLAN-IMPLEMENTACION.md` completo antes de empezar, con foco en: secciones 2-5, 8-15, Stage <N>, y Definition of Done.
-- Respetar arquitectura hexagonal: `core` sin dependencias a CLI/HTTP/CSV/XLSX/OSRM/Photon/filesystem/process. Los adapters implementan ports.
-- TDD obligatorio: Red -> Green -> Refactor. No agregar comportamiento productivo sin test que falle primero.
-- Stack: Java 21, Maven, `groupId=ar.zon`, `artifactId=zon-calculadora`, base package `ar.zon.calculadora`. No usar `itec` en identificadores.
-- No incluir alcance fuera de Increment 1 (precio/costo/moneda, UI, API REST, autenticación, DB, avión, EV, generación de plantilla encuesta, conteo de asistentes).
-
-Dependencias / paralelismo:
-- Stage asignado: <N>
-- Depende de: <listar stages o "ninguna">
-- Puede hacerse en paralelo con: <listar stages o "ninguna">
-- No iniciar si las dependencias no están mergeadas, salvo acuerdo explícito y documentado.
-
-Flujo Git / PR (nomenclatura estándar):
-1. Actualizar rama base: `git checkout main` (o la rama base acordada) && `git pull`.
-2. Crear rama: `git checkout -b stage-<N>-<slug>`.
-   - Nomenclatura de rama: `stage-0-deploy-baseline`, `stage-1-project-core`, `stage-2-csv-offline`, `stage-3-real-maps`, `stage-4-xlsx-parity`, `stage-5-offline-bundle`, `stage-6-hardening-docs`.
-3. Implementar SOLO el alcance del Stage <N>. Si aparece algo extra, anotarlo como issue/follow-up; no expandir scope.
-4. Correr checks antes de PR:
-   - `mvn test` (si aplica)
-   - `mvn verify`
-   - Smoke/manual check definido en "Try it / Done when" del stage.
-5. Commits: Conventional Commits, pequeños y revisables. Sin Co-Authored-By de AI.
-6. Push y PR:
-   - Título PR: `stage-<N>: <nombre corto>`
-   - Descripción PR debe incluir: objetivo del stage, cambios realizados, cómo probar (comandos), resultado de tests/verificación, riesgos/limitaciones, y checklist "Done when" del stage.
-7. No mergear sin revisión. Resolver comentarios con cambios trazables.
-
-Entregable esperado:
-- Código/tests/docs del stage.
-- PR con evidencia de verificación.
-- Si hay decisiones abiertas o bloqueos, reportarlos explícitamente en la PR con opciones y impacto.
-```
-
-### 16.3 Dependency matrix (quick reference)
-
-| Stage | Depends on | Independent / Parallel |
-|---|---|---|
-| 0 | - | Independent. Can run in parallel with Stage 1. |
-| 1 | - | Independent. Can run in parallel with Stage 0. |
-| 2 | 1 | Starts after Stage 1. |
-| 3 | 0, 2 | Can run in parallel with Stage 4 after Stages 0 and 2 are done. |
-| 4 | 2 | Can run in parallel with Stage 3 after Stage 2 is done (does not depend on Stage 3). |
-| 5 | 0, 3, 4 | Optional. Only if offline bundle selected. After 0,3,4. |
-| 6 | 3, 4 (+5 if bundle selected) | Final hardening stage. |
-
-### Stage 0 - Deployment baseline + map services contracts
-
-**First delivery target:** a self-contained Windows x64 bundle for the entire
-province of Córdoba. Validate the native local services first and use Annex B for
-the required packaging work in Stage 5. Keep external services on a future
-server as a supported deployment option behind the same HTTP contracts. See
-[the Stage 0 deployment record](docs/deployment.md) for the validated setup
-and outstanding checks.
-
-Goal: validate the native map services for the first Windows x64 delivery.
-Local and future server deployments use the same Photon and OSRM HTTP contracts.
-
-Scope:
-1. Record the Windows x64 test environment, bundled Java 21 runtime, disk, RAM and network requirements in `docs/deployment.md`.
-2. Validate map services using selected path: Annex C (Docker Compose, optional) or Annex A (native processes). Both must satisfy the same HTTP contracts used by adapters (`PhotonGeocoder`, `OsrmRouteCalculator`).
-3. **OSRM runtime spike (recommended):** run the same small benchmark against Docker OSRM and native/compiled OSRM where feasible (same data, same requests, same machine class). Measure p95 latency, startup, RAM, ops complexity, Windows/Ubuntu friction. Record in `docs/osrm-runtime-benchmark.md`. This compares infra runtimes only; no core changes.
-4. Save one sample Photon response and one OSRM response under `src/test/resources/fixtures/` (used later to write adapter tests).
-5. Run the target-OS offline go/no-go from A.6 check 4 for the first delivery and record the result.
-6. Record environment, RAM, disk, setup time, per-request latency, and image/binary versions in docs.
-
-Done when: both local services pass smoke checks on the target Windows environment and the offline check, fixture responses are saved, the OSRM runtime comparison is recorded (or explicitly deferred with reason), and deployment decisions are documented.
-
-### Stage 1 - Project skeleton + pure core
-
-Scope:
-1. Maven project, package structure, JUnit/AssertJ wired, `mvn test` green on the empty skeleton.
-2. Add project bootstrap artifacts: `.gitignore`, `.gitattributes` (recommended), `.editorconfig` (recommended), `README.md` skeleton, `docs/` skeleton, `config/application.example.properties`, `config/emission-factors.example.properties`.
-3. `.gitignore` must cover at least: `target/`, `out/`, `dist/`, `logs/`, IDE files (`.idea/`, `*.iml`, `.vscode/`, `.classpath`, `.project`, `.settings/`), OS files (`.DS_Store`, `Thumbs.db`), local env/config overrides (`.env*`, `config/application.properties`, `config/emission-factors.properties`), generated reports/runtime outputs, and local map data (`maps/`, `photon_data/`, `*.osm.pbf`, `*.osrm*`, `osrm-data/`). Keep tracked examples/synthetic fixtures with negation rules where needed.
-4. Config model + `.properties` loader + factors loader.
-5. Domain model, statuses, error codes.
-6. Normalization and validation rules (9.2-9.5).
-7. `HaversineCalculator`, `ConsumptionCalculator`, `EmissionCalculator`.
-8. Summary aggregation.
-
-Try it: unit tests only.
-Done when: all unit tests in 15.2 pass, including the four hand-calculated cases, and bootstrap artifacts exist with the expected ignore coverage.
-
-### Stage 2 - End-to-end CSV flow, offline
-
-Scope:
-1. `CsvRowReader` (FastCSV) with dynamic mapping, delimiter/charset detection, empty-row skipping.
-2. `CsvReportWriter` with es-AR defaults, BOM, injection guard, temp file + rename, `--force`.
-3. `CoordinatesGeocoder` and `FileGeocoder`; `FakeGeocoder`/`FakeRouteCalculator` for tests.
-4. `CalculateSurveyBatchUseCase` with `distance.mode=HAVERSINE`.
-5. Minimal CLI: all arguments in 13, progress to stderr, console summary, exit codes.
-6. Synthetic `samples/input-sample.csv`.
-
-Try it:
-```bash
-java -jar target/zon-calculadora-0.1.0-SNAPSHOT.jar \
-  --input samples/input-sample.csv --output out/report.csv \
-  --config config/application.properties --destination "-31.4201,-64.1888"
-```
-(with `geocoder.mode=COORDINATES`, `distance.mode=HAVERSINE`, and coordinates in `origen`.)
-
-Done when: the sample runs offline, the report opens correctly in a spreadsheet, exit codes behave as in 13.
-
-### Stage 3 - Real maps: Photon + OSRM adapters
-
-Scope:
-1. `PhotonGeocoder` (`/api?q=...&limit=...`, bias `lat`/`lon`, optional `bbox`; response is GeoJSON with `[lon, lat]`).
-2. Deterministic candidate selection; record chosen label and candidate count.
-3. `OsrmRouteCalculator` (`/route/v1/driving/{lon},{lat};{lon},{lat}?overview=false`; distance in meters, `code` != `Ok` means route failure).
-4. Fallback orchestration for `ROUTE`/`HAVERSINE`/`BOTH`; statuses and labels.
-5. Caches (geocode and route-by-origin), timeouts, retry, health-check, circuit breaker.
-6. Adapter tests using the fixtures saved in Stage 0; optional tagged smoke test against real services started manually or via Docker Compose (`services.mode=EXTERNAL`).
-
-Try it: bring up map services with Annex C (`docker compose -f deploy/docker/docker-compose.maps.yml up -d`) or Annex A, then run with `geocoder.mode=PHOTON`, `distance.mode=ROUTE` on a few Córdoba localities.
-Done when: route km are plausible against a reference (±10% suggested), a stopped OSRM triggers fallback per row, a stopped service at startup gives exit 2, and the same run works against Dockerized endpoints configured through `photon.baseUrl`/`osrm.baseUrl`.
-
-Closure blocked: do not mark Stage 3 complete until issues #3-#7 and #9 in `docs/pendientes.md` are resolved. Issue #3 (real-services smoke) is a necessary condition: adapters were tested only against Stage 0 fixtures served by a local stub, because ports 2322/5000 are unavailable and `deploy/docker/` does not exist in this workspace. Issues #4-#7 and #9 are tracked follow-ups.
-
-### Stage 4 - XLSX support and parity
-
-Scope:
-1. `XlsxRowReader` (fastexcel-reader): sheet/header row config, numeric cells, empty rows.
-2. `XlsxReportWriter` (fastexcel): numeric cells, header formatting, optional "Summary" sheet if streaming allows.
-3. Auto-select adapters by extension.
-4. Parity test: same data as CSV and XLSX gives the same business results (ADR 0002).
-5. Verify the shaded fat jar reads and writes XLSX when run with `java -jar`.
-
-Done when: parity test green and `java -jar` works with `.xlsx` in and out.
-
-Acceptance evidence: `XlsxParityIT` passed with the Maven-packaged JAR on Java 21, including CSV/XLSX parity and an XLSX-to-XLSX run with `java -jar`. Reports retain the optional vehicle model for reference. [Model-specific emissions](docs/stage-4.md#cálculo-por-modelo-en-una-etapa-posterior) require a separate decision with ITEC.
-
-### Stage 5 - Optional offline bundle + bundled-services launcher
-
-Goal: optional folder (per OS/architecture) for restricted/offline machines, with no Docker, no Java installed, no admin rights and no internet (section 17, Annex B). Execute only when offline bundle packaging is selected.
-
-Scope:
-1. `infra.services.LocalServicesManager` + `services.*` config keys + `--services` flag, built with TDD around a fake child process: starts, waits for health, stops on success / failure / interrupt, port in use, missing file, start timeout.
-2. Resolve all relative paths against the app home (`-Dzon.home`, fallback: parent folder of the jar).
-3. Launcher scripts (`zon-calculadora.sh` / `zon-calculadora.bat`) that use the bundled JRE.
-4. `packaging/build-bundle` script that assembles the layout in B.1 for one OS/architecture.
-5. Clean-machine, network-off test (B.6).
-
-Try it: unzip the bundle on a clean machine of the target OS, disconnect the network, run the launcher with the sample CSV and XLSX.
-Done when: if selected, both samples produce the expected reports in `ROUTE` mode, no orphan processes remain after the run or after Ctrl+C, and ports are free afterwards. If not selected, record the decision and skip.
-
-### Stage 6 - Hardening, smoke tests and docs
-
-Scope:
-1. Synthetic 5k and 50k runs (fakes) without OOM; note runtime and memory. Measure bundle startup time and RAM with real services.
-2. Final review of exit codes, error messages (Spanish) and progress output.
-3. README (setup, config, CLI, limitations, OSM attribution), `docs/prd-delta.md`, `docs/deployment.md`, `docs/maps-setup.md`, `docs/docker-maps.md`, and `docs/offline-bundle.md` when bundle is selected; ADR addenda (0002: load test; 0001: server deployment with optional Docker/native processes).
-4. Walk through the Definition of Done (section 20).
-
-Done when: the DoD checklist is fully ticked.
+The stage checklist, dependency matrix and the standard stage execution protocol moved to those issues. This document keeps only the technical contract.
 
 ## 17. Optional Self-contained Offline Bundle
 
@@ -984,23 +806,7 @@ Confirmed and closed: fixed destination per run, row = respondent = vehicle, per
 
 ## 20. Definition of Done
 
-- [ ] Hexagonal architecture enforced: core has no CLI/HTTP/file-vendor dependencies; adapters implement ports.
-- [ ] CLI processes CSV and XLSX with the same business result.
-- [ ] Route mode works; per-row route failure falls back to Haversine and is labeled.
-- [ ] Bike/walk rows are skipped, no fake emissions; EV/unknown transports give `UNKNOWN_TRANSPORT`.
-- [ ] `personas` outside the configured range (default 1-5) is a row error.
-- [ ] Consumption and emissions match the hand-calculated cases.
-- [ ] Placeholder factors are flagged in rows and in the summary.
-- [ ] Row errors do not stop the batch; report includes the cause. Fatal errors give exit code 2.
-- [ ] Summary shows total survey rows, ok, fallback, errors, skipped, vehicles, km, consumption, kgCO2e and breakdown by transport.
-- [ ] A dead Photon/OSRM does not hang the run (health-check + circuit breaker).
-- [ ] CSV output opens correctly in Excel (es-AR), LibreOffice and Google Sheets; XLSX output has numeric cells.
-- [ ] Synthetic 5k and 50k runs complete without OOM.
-- [ ] Config externalized; no secrets; local processing only.
-- [ ] `mvn verify` green; fat jar runs with `java -jar`.
-- [ ] Server deployment path documented and smoke-tested on Windows and/or Ubuntu target-like environment (Docker optional; native/compiled OSRM path evaluated).
-- [ ] If offline bundle selected: it runs on a clean machine of the target OS with **no Java, no Docker, no admin rights and no network**, and leaves no orphan processes.
-- [ ] README, `docs/prd-delta.md`, `docs/deployment.md`, `docs/maps-setup.md`, `docs/docker-maps.md` written; `docs/offline-bundle.md` written when bundle selected; OSM attribution included.
+Tracked as acceptance criteria in issue #18 (Stage 6).
 
 ---
 
