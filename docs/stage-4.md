@@ -1,6 +1,6 @@
 # Stage 4 — Exportación de encuestas CSV y Excel
 
-El Stage 4 agrega lectura y escritura de XLSX al flujo de encuestas de movilidad de ZON. Permite que ITEC abra el informe directamente en Excel y que el mismo lote, procesado desde CSV o XLSX con la misma configuración, arroje los mismos resultados. El alcance y los criterios de aceptación están en el [plan de implementación](../PLAN-IMPLEMENTACION.md#stage-4---xlsx-support-and-parity).
+El Stage 4 agrega lectura y escritura de XLSX al flujo de encuestas de movilidad de ZON. Permite que ITEC abra el informe directamente en Excel y que el mismo lote, procesado desde CSV o XLSX con la misma configuración, arroje los mismos resultados. El alcance y los criterios de aceptación están en el [plan de implementación](../PLAN-IMPLEMENTACION.md); el seguimiento de la etapa vive en GitHub Project #1.
 
 ## Del archivo de entrada al informe
 
@@ -29,7 +29,7 @@ Las distancias se expresan en **km** y las emisiones en **kg CO₂e**. La unidad
 
 ## Modelos de vehículos
 
-El Stage 4 admite una columna opcional `modelo_vehiculo` en CSV o XLSX. Si viene en el archivo, aparece como **Modelo del vehículo** en **Datos**. La muestra [input-questionnaire.csv](../samples/input-questionnaire.csv) incluye dos modelos ficticios. Está inspirada en el [formulario de transporte](samples/cuestionario-transporte%283%29.html) y usa un tramo por respuesta, de acuerdo con el contrato actual del motor.
+El Stage 4 admite una columna opcional `modelo_vehiculo` en CSV o XLSX. Si viene en el archivo, aparece como **Modelo del vehículo** en **Datos**. La muestra [input-questionnaire.csv](samples/nuestro/input-questionnaire.csv) incluye dos modelos ficticios. Está inspirada en el [formulario de transporte](samples/nuestro/cuestionario-transporte%283%29.html) y usa un tramo por respuesta, de acuerdo con el contrato actual del motor.
 
 Hoy el motor selecciona factores por tipo de transporte y combustible. El modelo se conserva como dato de la encuesta y **el cálculo por modelo queda para una etapa posterior**.
 

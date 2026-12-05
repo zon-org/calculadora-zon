@@ -39,25 +39,11 @@ It is **not** the LLD or ADR. The work is split in **stages**; each stage leaves
 | Geocoder strategy | `PHOTON` default (text -> coordinates via Photon service). Alternatives: `FILE` (CSV `text;lat;lon`, deterministic/restricted sets) and `COORDINATES` (input already `lat,lon`, dev/test). |
 | Docker | **Optional deployment option**. The app and map services (OSRM + Photon) can run on our own server (Windows or Ubuntu), with or without Docker; see Annex C. Docker vs native/compiled OSRM is an operational choice behind the same HTTP contracts. |
 | Deployment | **Primary target: our own server, Windows + Ubuntu**. The calculator JAR and map services (OSRM + Photon) can be deployed as native processes or with Docker Compose (Annex C). Same app artifact/config contract; OS-specific scripts/runtime packaging where needed. **Optional secondary packaging:** self-contained offline bundle for restricted/offline machines, Docker-free (Annex B). |
-| Samples | `samples/` contains HTML mockups only; no canonical CSV/XLSX survey sample yet. |
+| Samples | `docs/samples/nuestro/` contains the HTML mockups and synthetic CSV samples; real surveys stay local under `docs/samples/real/` (gitignored). |
 
 ## 3. PRD / ADR Delta (Must Be Applied During Implementation)
 
-The PRD was written around fuel cost. This plan supersedes those parts for Increment 1:
-
-| Item | Plan decision |
-|---|---|
-| RF-COM-02 cost, RF-COM-06 price used, RF-COM-07 currency, OBJ/report totals with cost | Replace with emissions (`kgCO2e`), emission factor used, and emissions totals. |
-| RF-COM-05 walk/bike/EV empty or zero | Walk/bike: `SKIPPED_NON_MOTORIZED`. EV: out of scope (unknown transport). Public transport handled by configurable factors. |
-| RF-DIS-06 round trip | Fixed to one-way. |
-| RNF-03/DoD 8 (500k rows) | Variable volume (tens to tens of thousands). Streaming mandatory; synthetic memory smoke tests at 5k and 50k without OOM. 500k is not a gate. |
-| Q-06 fuel price | Not applicable. |
-| DoD 5 hand-calculated fuel cost | Replace with hand-calculated consumption and emissions cases (using placeholder factors). |
-| ADR 0002 "ConfirmaciÃ³n" #2 (500k-row load test) | Replaced by the 5k/50k smoke tests. Add a short addendum to ADR 0002. |
-| ADR 0002 stage 1 (generate the blank survey template) | Not part of Increment 1. This plan only covers reading responses and writing the report. |
-| ADR 0001 (maintain Docker containers or local processes) | Server deployment may use Docker or native processes; Docker is optional. Annex C covers server/Docker deployment; Annex B covers optional Docker-free offline packaging. ADR 0001 should record both modes. |
-
-Keep PRD IDs in code/tests where useful, and record these deltas in `docs/prd-delta.md` (or a README section).
+The PRD was written around fuel cost. This plan supersedes those parts for Increment 1. The canonical delta table lives in [`docs/prd-delta.md`](docs/prd-delta.md); keep PRD IDs in code and tests where useful.
 
 ## 4. Scope
 

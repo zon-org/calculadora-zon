@@ -16,7 +16,15 @@ class XlsxParityIT {
 
     @Test
     void processesQuestionnaireDataWithTheSameResultsFromCsvAndXlsx() throws Exception {
-        Path csv = Path.of("samples/input-questionnaire.csv");
+        Path csv = directory.resolve("input-questionnaire.csv");
+        Files.writeString(csv, """
+                pais;capital;barrio;localidad;origen;medio;combustible;personas;modelo_vehiculo
+                Argentina;true;Alberdi;;"Alberdi, Córdoba";auto;nafta;2;Modelo de prueba A
+                Argentina;false;;Alta Gracia;Alta Gracia;moto;nafta;1;Modelo de prueba B
+                Argentina;false;;Villa Allende;Villa Allende;colectivo;;1;
+                Argentina;true;Centro;;"Centro, Córdoba";bici;;;
+                Uruguay;;;;Uruguay;auto;gasoil;3;
+                """);
         Path xlsx = directory.resolve("input.xlsx");
         try (var out = Files.newOutputStream(xlsx); var workbook = new Workbook(out, "ZON", "1.0")) {
             workbook.newWorksheet("Portada").value(0, 0, "Encuesta");

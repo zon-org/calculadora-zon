@@ -24,7 +24,7 @@ java -jar target/zon-calculadora-0.1.0-SNAPSHOT.jar
 
 ## Estado
 
-Incremento 1, etapa 1: núcleo puro y artefactos de bootstrap. La CLI completa, los adaptadores CSV/XLSX y los servicios de mapas se agregan en etapas posteriores del [plan de implementación](PLAN-IMPLEMENTACION.md).
+Incremento 1: núcleo de cálculo, análisis CSV/XLSX y adaptadores de mapas implementados. El cierre del Stage 3 depende de #6 y #7. El estado de cada etapa y pendiente se consulta en el [Project #1 (Calculadora)](https://github.com/orgs/zon-org/projects/1); el contrato técnico está en el [plan de implementación](PLAN-IMPLEMENTACION.md).
 
 Los factores de emisión incluidos son **ficticios**, no cifras reales. El cliente debe reemplazarlos con una fuente oficial antes de usar los informes.
 
