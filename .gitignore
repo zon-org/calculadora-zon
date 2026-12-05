@@ -1,5 +1,5 @@
 .atl/
-
+.docs/samples/real
 # Maven / Java
 target/
 *.class
