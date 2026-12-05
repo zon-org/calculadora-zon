@@ -1,121 +1,83 @@
 # Inventario de pendientes
 
-Este archivo es el lugar único para consultar qué falta, por qué está pendiente y cómo cerrarlo. Se actualiza cuando un pendiente se resuelve o aparece uno nuevo; el detalle de decisiones por etapa sigue en cada documento de etapa.
+Este archivo es el lugar único para consultar qué falta, por qué está pendiente y cómo cerrarlo. El detalle de decisiones por etapa sigue en cada documento de etapa.
 
-Fecha: 2026-11-24. Rama: `stage-3-real-maps`. Tests: `mvn -o verify` en verde con 100 pruebas unitarias y 1 de integración; el smoke con servicios reales está omitido.
+Fecha: 2026-11-26. Rama: `main`. Estado verificado con `gh issue list --state all`: **#3, #4, #5 y #9 CLOSED**; **#6, #7 y #14 OPEN**. El plan general sigue siendo `PLAN-IMPLEMENTACION.md`; el trabajo específico de cobertura nacional con mínima huella está en [plan-mapas-nacionales.md](plan-mapas-nacionales.md), agrupado en el issue paraguas [#14](https://github.com/Mudo0/calculadora-zon/issues/14).
 
-Issues de seguimiento: [P1 smoke real #3](https://github.com/Mudo0/calculadora-zon/issues/3), [P2 hardening HTTP #4](https://github.com/Mudo0/calculadora-zon/issues/4), [P2 CVE Jackson #5](https://github.com/Mudo0/calculadora-zon/issues/5), [P2 columna recta en BOTH #9](https://github.com/Mudo0/calculadora-zon/issues/9), [P3 GeoRef #6](https://github.com/Mudo0/calculadora-zon/issues/6) y [P3 OSRM/Docker #7](https://github.com/Mudo0/calculadora-zon/issues/7). El plan no marca Stage 3 como completado hasta que estén resueltos.
+**Estado de Stage 3:** sigue sin marcarse porque faltan #6 y #7. El smoke real (#3) ya se ejecutó y se mergeó en la PR #13, así que ya no bloquea. En esta actualización no se ejecutaron tests ni se modificó código.
 
-Orden de prioridad: primero lo que bloquea cerrar Stage 3 (P1), luego la deuda técnica conocida (P2) y finalmente lo diferido por decisión (P3).
+## Resumen
 
----
+| Ítem | Estado | Próximo paso |
+|---|---|---|
+| [#7] OSRM nativo vs Docker y PC limpia | OPEN | Materializar el compose del Anexo C, medir y documentar; repetir el smoke con endpoints Docker. |
+| [#6] Alias y respaldos GeoRef en 515 localidades | OPEN | Extender el geocoder `FILE` a nivel nacional y verificar homónimos. |
+| [#14] Argentina completa con mínima huella | OPEN | Agrupa poda del PBF, geocoder, caché, Docker y decisión de motor; detalle en el plan de mapas nacionales. |
+| Podar el PBF nacional y medir huella | #14 | Aplicar el filtro de la sección 4.2 del plan de mapas nacionales y registrar tamaños. |
+| Decidir geocoder, límite de huella y spike de GraphHopper | #14 | Confirmar antes de importar mapa nacional o cambiar de motor. |
+| [#3], [#4], [#5], [#9] | CLOSED | Conservar como histórico; no requieren acción. |
 
-## P1 — Smoke con servicios reales (bloquea el cierre de Stage 3) — [#3](https://github.com/Mudo0/calculadora-zon/issues/3)
+## Abiertos
 
-**Qué falta.** Ejecutar contra Photon y OSRM reales las comprobaciones que hoy solo se hicieron con fixtures servidas por un stub local:
+### P0 — Argentina completa con mínima huella de mapas — [#14](https://github.com/Mudo0/calculadora-zon/issues/14)
 
-1. Correr `RealMapsSmokeTest` con Photon en `2322` y OSRM en `5000`.
-2. Correr el flujo completo de la CLI con `geocoder.mode=PHOTON` y `distance.mode=ROUTE` sobre varias localidades de Córdoba.
-3. Verificar los cuatro criterios del plan: km plausibles contra la referencia Córdoba–Villa Carlos Paz (36,37 km, tolerancia sugerida ±10 %), fallback por fila al detener OSRM (`OK_FALLBACK_HAVERSINE` con `distance_fallback_reason=ROUTER_ERROR`; `ROUTE_NOT_FOUND` corresponde a un `NoRoute` del servicio), salida 2 al detener un servicio en el arranque y el mismo flujo apuntando a endpoints parametrizados por `photon.baseUrl` / `osrm.baseUrl` (la variante Docker depende de #7).
-4. Marcar el checkbox de Stage 3 en `PLAN-IMPLEMENTACION.md` solo cuando todo lo anterior pase.
+**Qué falta.** Ejecutar el plan de [mapas nacionales](plan-mapas-nacionales.md): medir la línea base OSRM sobre PBF nacional, podar vías conservando tags de ruteo, pasar el geocoder a `FILE`/GeoRef, repetir el smoke en Docker y nativo, agregar métricas de caché y decidir si el spike de GraphHopper se autoriza.
 
-**Por qué.** El smoke se ejecutó contra los servicios nativos del paquete portable del Stage 0, que no está versionado (`.gitignore` excluye `dist/`). Queda registrado en [stage-3.md](stage-3.md) como evidencia repetible. No existe el directorio `deploy/docker/`: el archivo `docker-compose.maps.yml` está descrito en el Anexo C del plan pero no está materializado, así que la comparación con Docker sigue en #7 y el checkbox de Stage 3 permanece sin marcar.
+**Por qué.** Es el issue paraguas del problema de tamaño. El índice Photon nacional (~4,07 GB) y la cobertura vial, no el motor, explican el crecimiento. La caché actual ahorra tiempo, no bytes; no se agregará DB ni `mapVersion` en este alcance.
 
-**Cómo hacerlo.** En la PC con los servicios disponibles, levantar Photon y OSRM con el ZIP portable según `docs/stage-0.md`, o materializar el compose desde el Anexo C y ejecutar `docker compose -f deploy/docker/docker-compose.maps.yml up -d`. Luego:
+**Cómo hacerlo.** Seguir la secuencia de 6 pasos del plan; usa #6 para alias/centroides y #7 para la comparación Docker. Cerrar cada paso con evidencia en `docs/deployment.md` y el corpus del plan.
 
-```powershell
-# Smoke etiquetado (por defecto se omite)
-mvn '-Dzon.smoke=true' '-Dtest=RealMapsSmokeTest' test
+**Cierre:** huella final (disco y RAM) registrada, decisión de motor documentada, `mvn verify` verde y #6/#7 resueltos.
 
-# Otros endpoints
-mvn '-Dzon.smoke=true' '-Dphoton.baseUrl=http://host:2322' '-Dosrm.baseUrl=http://host:5000' '-Dtest=RealMapsSmokeTest' test
-```
+### P3 — Comparación OSRM nativo contra Docker y chequeo en PC limpia — [#7](https://github.com/Mudo0/calculadora-zon/issues/7)
 
-Las comillas son obligatorias en PowerShell: sin ellas separa las propiedades con punto y Maven falla con `Unknown lifecycle phase .smoke=true`. Para la prueba de fallback, detener solo OSRM y confirmar que las filas pasan a `OK_FALLBACK_HAVERSINE` con `distance_fallback_reason=ROUTER_ERROR`; para la salida 2, detener un servicio antes de arrancar con `healthcheck.enabled=true`.
+**Qué falta.** Materializar `deploy/docker/docker-compose.maps.yml` y `.env.maps.example` desde el Anexo C del plan, levantar OSRM y Photon con volúmenes para los datos, medir las mismas rutas que en nativo y repetir el smoke en una PC limpia.
 
-**Estado (2026-11-25):** ejecutado contra servicios nativos del ZIP portable. Smoke 2/2 con endpoints por defecto y parametrizados; CLI 3/3 correctas sobre Alta Gracia, Villa Carlos Paz y Córdoba, con 36,5730 km en Villa Carlos Paz y sin fallback; OSRM detenido produjo 3/3 `OK_FALLBACK_HAVERSINE` con `ROUTER_ERROR`; health-check activo con OSRM caído devolvió salida `2` sin escribir informe.
+**Por qué.** La comparación se difirió en Stage 0 por falta de entorno de servidor candidato. Hoy `deploy/docker/` no existe, aunque el compose ya está descrito. Con el objetivo de Argentina completa, además, hay que medir tamaño en disco, RAM residente, arranque y latencia sobre el PBF podado, no solo sobre el extracto de Córdoba.
 
-**Cierre:** pendiente de la variante Docker (#7); el checkbox de Stage 3 no se marca hasta resolver #3, #6 y #7.
+**Cómo hacerlo.** Usar los archivos del Anexo C con imágenes de versión fijada; montar PBF, grafo generado (`graph-cache`/`.osrm.*`) e índice de geocodificación como volúmenes, nunca dentro de la imagen. Repetir el smoke de `RealMapsSmokeTest` apuntando a `osrm.baseUrl` y `photon.baseUrl` del contenedor, y comparar contra los servicios nativos del ZIP portable. Registrar la comparativa en `docs/docker-maps.md` y `docs/deployment.md`.
 
----
+**Cierre:** comparación documentada con números (disco, RAM, arranque, p95) y mismo resultado de reporte en Docker y nativo. Si se descarta Docker, dejar la decisión y su motivo por escrito; el plan mantiene el modo nativo como alternativa válida.
 
-## P2 — Hardening del cliente HTTP (advisories de la revisión de T1) — [#4](https://github.com/Mudo0/calculadora-zon/issues/4)
+### P3 — Integración de alias y respaldos GeoRef — [#6](https://github.com/Mudo0/calculadora-zon/issues/6)
 
-**Qué falta.** Cuatro hallazgos informativos que la revisión nativa de T1 registró como advisories y que no se corrigieron para no reabrir un recibo ya aprobado:
+**Qué falta.** Integrar los siete alias aceptados con su departamento y los 59 centroides de GeoRef como respaldo, repetir las 515 consultas de localidades y extender la tabla a todo el país.
 
-1. `HttpJsonClient` llama a `guard.recordSuccess()` antes de `MAPPER.readTree(...)`. Una respuesta `200` con cuerpo inválido cuenta como éxito y reinicia el contador del disyuntor: el guardián nunca llega a abrirse aunque todas las respuestas estén mal formadas.
-2. Las respuestas `3xx` y `4xx` lanzan `ServiceCallException` sin reintentar y sin llamar a `guard.recordFailure()`, así que tampoco contribuyen a abrir el disyuntor.
-3. El constructor no valida `baseUrl`, `timeoutMs > 0` ni `retries >= 0`.
-4. No hay tests para esas tres ramas.
+**Por qué.** El usuario lo difirió después del Stage 0. Con el plan de mapas nacionales pasa a ser además la vía para evitar el índice nacional de Photon (~4,07 GB comprimidos frente a 1,2 MiB del índice de Córdoba). Photon queda como modo opcional para texto libre.
 
-**Por qué.** No bloquearon la aprobación de T1, pero son comportamiento real bajo fallo y quedaron documentados en `odd/tasks/stage-3-real-maps.md` (L3). La revisión ya quemó su autoridad para ese candidato: corregirlo crea un candidato nuevo, no reabre el antiguo.
+**Cómo hacerlo.** Tomar `docs/stage-0-localidades.md` como fuente y alimentar el geocoder `FILE` (`text;lat;lon`) con localidades y centroides departamentales de Argentina, conservando el ID de GeoRef. Resolver alias normalizados con departamento y usar el centroide como respaldo cuando no haya coincidencia; marcar casos ambiguos o compuestos en vez de inventar una coordenada. Verificar las 515 localidades más al menos una capital y una localidad del interior por provincia (corpus del plan de mapas nacionales).
 
-**Cómo hacerlo.** Un test RED por rama (cuerpo `200` no JSON, respuesta `404`, constructor con valores inválidos), después el cambio mínimo en `src/main/java/ar/zon/calculadora/infra/http/HttpJsonClient.java`: registrar éxito solo cuando el parseo termine bien, decidir explícitamente si `4xx` cuenta como fallo de guardia, y validar argumentos al construir. Suite completa al final y nueva unidad de revisión porque toca resiliencia.
+**Cierre:** cada nombre y departamento resuelve el origen esperado, los casos ambiguos quedan marcados y la huella del geocoder queda registrada.
 
-**Cierre:** ramas cubiertas por tests, `mvn -o test` en verde y decisión registrada sobre el tratamiento de `4xx`.
+### Podar el PBF nacional y medir la huella real (sección 4.2 del plan de mapas nacionales)
 
----
+**Qué falta.** Generar el PBF de ruteo con el filtro documentado, registrar tamaños y medir no-route rate sobre el corpus nacional antes de aceptar una cobertura más estrecha de vías.
 
-## P2 — Verificar el aviso de CVE sobre `jackson-databind` 2.21.5 — [#5](https://github.com/Mudo0/calculadora-zon/issues/5)
+**Por qué.** El peso lo define la cobertura y el índice de geocodificación, no el motor. El filtro `osmium tags-filter -t ... nw/highway r/type=restriction` conserva los tags de las vías coincidentes y solo limpia los objetos incluidos por referencia; quitar `maxspeed`, `access`, `oneway` o `surface` de esas vías degradaría el ruteo.
 
-**Qué falta.** Comprobar si los CVE que mencionó un revisor con correcciones en `2.21.6` y `2.21.8` son reales y aplicables a este proyecto; solo entonces decidir si se sube la versión.
+**Cómo hacerlo.** Seguir la sección 4.2 del plan de mapas nacionales: primero el filtro seguro y medir; recién después probar una lista más estrecha de clases de `highway` y comparar `ROUTE_NOT_FOUND` contra la línea base. Guardar el tamaño del PBF de entrada, el filtrado y la fecha de datos en `data/maps/VERSION.txt` y `docs/deployment.md`.
 
-**Por qué.** Fue un reclamo tardío de un revisor que no fue admitido en el resultado final de la revisión nativa. No hay fuente verificada en el repositorio y la versión `2.21.5` está fijada deliberadamente como dependencia nueva de riesgo 5. Cambiarla sin evidencia sería una modificación de dependencia sin justificación.
+**Cierre:** tamaño medido, filter expression registrada y decisión sobre las clases de vías documentada con el corpus del plan de mapas nacionales.
 
-**Cómo hacerlo.** Consultar la base de datos oficial de vulnerabilidades (GitHub Advisory Database o NVD) y el registro de cambios de Jackson para `2.21.5` → `2.21.8`. Si aplica, subir a la menor versión corregida que esté disponible, ejecutar `mvn -o test` y someter el cambio a revisión por ser dependencia. Si no aplica, dejar constancia del descarto con la fuente consultada.
+### Decidir geocoder, límite de huella y motor (sección 7 del plan de mapas nacionales)
 
-**Cierre:** decisión documentada con evidencia, con o sin cambio de versión.
+**Qué falta.** Confirmar tres decisiones antes de importar el mapa nacional: (1) `FILE`/GeoRef como producción o Photon nacional, (2) máximo aceptado de disco y RAM residente para Argentina completa, y (3) autorización para el spike de GraphHopper.
 
-**Estado (2026-11-24):** verificado. Los avisos son reales y `2.21.5` está en el rango afectado, pero las vías de explotación requieren enlace typed a `Duration`/`Path` o polimorfismo, que este proyecto no usa; solo llama a `readTree`. Se decide no subir la versión. Evidencia, fuentes oficiales y condiciones para revisar: `docs/jackson-cve-verificacion.md`.
+**Por qué.** OSRM es la línea base medida; GraphHopper solo se adopta si gana en huella y RAM sin aumentar el no-route rate ni romper la tolerancia de ±10 %. Cambiar de motor no reduce el mapa por sí solo y modifica config, volúmenes y el adaptador infractor, no el puerto `Router` ni el core.
 
----
+**Cómo hacerlo.** Ejecutar primero el spike de la sección 4.4 del plan de mapas nacionales sobre el mismo PBF podado, con un solo perfil `car`, elevación desactivada y CH apagado inicialmente. Registrar los resultados en `docs/deployment.md` junto a la línea base OSRM.
 
-## P3 — Integración de alias y respaldos GeoRef (diferida por el usuario) — [#6](https://github.com/Mudo0/calculadora-zon/issues/6)
+**Cierre:** decisiones abiertas resueltas y registradas en el plan de mapas nacionales; si se autoriza el spike, comparativa publicada antes de tocar el adaptador de producción.
 
-**Qué falta.** Integrar los siete alias aceptados con su departamento y los 59 centroides de GeoRef como respaldo, y repetir las 515 consultas de localidades.
+## Cerrados (histórico)
 
-**Por qué.** El usuario decidió dejarlo para después. El ZIP portable que se usó en Stage 0 es anterior a esa decisión, así que no sirve para validar la integración. Stage 3 entregó los adaptadores HTTP; la resolución de nombres alternativos y homónimos queda fuera de su alcance.
-
-**Cómo hacerlo.** Tomar la tabla y la decisión de `docs/stage-0-localidades.md` como fuente. Agregar la resolución por alias normalizado con departamento y el respaldo por centroide cuando Photon no devuelva resultado; conservar el ID de GeoRef. Los casos compuestos o ambiguos deben pedir el departamento o marcarse para revisión. Escribir tests sobre las 515 localidades y verificar en especial homónimos y localidades censales compuestas.
-
-**Cierre:** cada nombre y departamento resuelve el origen esperado y los casos ambiguos quedan marcados.
-
----
-
-## P3 — Comparación OSRM nativo contra Docker y chequeo en PC limpia — [#7](https://github.com/Mudo0/calculadora-zon/issues/7)
-
-**Qué falta.** Comparar OSRM nativo con el contenedor en un entorno de servidor candidato y repetir el smoke en una PC limpia.
-
-**Por qué.** La comparación se difirió en Stage 0 por falta de entorno de servidor candidato; el Anexo C describe el compose pero no hay archivos en `deploy/docker/`.
-
-**Cómo hacerlo.** Materializar `deploy/docker/docker-compose.maps.yml` y `.env.maps.example` desde el Anexo C, levantar ambos servicios, medir las mismas rutas y documentar diferencias o la decisión de no usar Docker en `docs/deployment.md`.
-
-**Cierre:** comparación registrada o decisión de descarte documentada.
-
----
-
-## P2 - Verificación de `distance_straight_km` en modo `BOTH` - [#9](https://github.com/Mudo0/calculadora-zon/issues/9)
-
-**Qué falta.** Una prueba de salida CSV que verifique, con `distance.mode=BOTH`, que `distance_km` (vial, de OSRM) y `distance_straight_km` (recta, de Haversine) aparecen con valores distintos.
-
-**Por qué.** El revisor de la PR #8 señaló que BOTH entrega solo la distancia vial como `distance_km`, que es la correcta para emisiones, pero el plan también pide informar la recta en `distance_straight_km`. `CalculateSurveyBatchUseCase.java:163` ya escribe esa columna para toda fila con `trip`, también en BOTH, y `CsvReportWriter.java:30` la declara en el encabezado; no hay prueba que lo demuestre con dos valores diferentes. El usuario pidió dejar este punto para verlo con detenimiento.
-
-**Cómo hacerlo.** Escribir primero una prueba RED en `Stage3CliTest` con servidores stub que devuelvan distancias distintas, ejecutar la CLI con `distance.mode=BOTH` y afirmar sobre el CSV que ambas columnas difieren, que `distance_mode=BOTH` y que las emisiones usan la distancia vial. Si falla, corregir el flujo en `CalculateSurveyBatchUseCase`/`RowProcessor`; si pasa, quedaría como evidencia. Cerrar con `mvn -o verify` en verde.
-
-**Cierre.** Prueba CSV verde con ambas columnas y decisión documentada sobre si hacía falta cambiar producción.
-
----
-
-## Texto para la descripción del PR
-
-> Implementa Stage 3: adaptadores reales de Photon y OSRM cableados en la CLI, con cachés, reintentos, disyuntor y health-check. `mvn -o verify` en verde (97 pruebas unitarias, 2 omitidas, 1 de integración) y smoke del jar con fixtures servidas por un stub local.
->
-> **Pendiente antes de cerrar el checklist de Stage 3:** el smoke contra servicios reales. En este workspace los puertos `2322`/`5000` no responden, falta el ZIP portable del Stage 0 y el compose del Anexo C no está materializado. Motivos, pasos y criterios de cierre en `docs/pendientes.md`.
->
-> Seguimiento posterior: [#3] smoke real, [#4] hardening del cliente HTTP, [#5] verificación del aviso de CVE sobre `jackson-databind` 2.21.5, [#6] integración de alias y respaldos GeoRef y [#7] comparación OSRM/Docker. Ninguno se cierra con este PR.
+- **[#3] Smoke con servicios reales.** CLOSED el 2026-11-25; mergeado en la PR #13 (commit `48b05ac`). Ejecutado contra servicios nativos del ZIP portable: smoke parametrizado y CLI sobre Córdoba, fallback por fila con `ROUTER_ERROR` y salida `2` con health-check activo. Detalle en [stage-3.md](stage-3.md). La variante Docker queda en #7.
+- **[#4] Hardening del cliente HTTP.** CLOSED el 2026-11-25; detalle en `odd/tasks/stage-3-real-maps.md`.
+- **[#5] CVE de `jackson-databind` 2.21.5.** CLOSED el 2026-11-25; verificado y descartado por no aplicar las vías de explotación. Evidencia en [jackson-cve-verificacion.md](jackson-cve-verificacion.md).
+- **[#9] `distance_straight_km` en modo `BOTH`.** CLOSED el 2026-11-25; cubierto con prueba CSV. Detalle en [stage-3.md](stage-3.md).
 
 ## Entrega y checklist
 
-Los seis pendientes tienen issue propio (#3 a #7 y #9) con el mismo contenido: qué falta, por qué y cómo cerrarlo. La rama `stage-3-real-maps` se publica y la PR enlaza esos issues como relacionados, sin cerrarlos. El checkbox de Stage 3 en `PLAN-IMPLEMENTACION.md` se marca únicamente cuando estén resueltos todos los pendientes; el smoke P1 es condición necesaria.
+Los ítems abiertos se cierran con evidencia en el documento correspondiente; #6 y #7 además requieren el issue en GitHub cerrado. El checkbox de Stage 3 de `PLAN-IMPLEMENTACION.md` se marca únicamente cuando estén resueltos #6 y #7. La cobertura nacional se considera lista cuando existan la comparativa de motores, el corpus del plan de mapas nacionales y la huella final documentada.
 
 [Índice de documentación](README.md) · [Stage 3](stage-3.md) · [Registro de tareas](../odd/tasks/stage-3-real-maps.md) · [Plan](../PLAN-IMPLEMENTACION.md)
