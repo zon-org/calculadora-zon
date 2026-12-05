@@ -12,11 +12,13 @@
 
 Before starting any task, read:
 
-- `PLAN-IMPLEMENTACION.md` at the repository root.
-- `.agents/skills/git-workflow/SKILL.md` before creating branches, opening Pull Requests, or filing issues.
+- `.agents/skills/github-project-workflow/SKILL.md` for GitHub Project #1 (`Calculadora`) rules, cached IDs, issue/sub-issue tracking, and `gh` CLI workflows.
+- `.agents/skills/issue-creation/SKILL.md` when filing issues or sub-issues for tasks, bugs, edge cases, or follow-ups.
+- `.agents/skills/java-docs/SKILL.md` when generating or updating Javadoc and repository documentation.
 - `.github/PULL_REQUEST_TEMPLATE.md` whenever preparing a Pull Request.
+- Active issues and sub-issues in GitHub Project **Calculadora** (`https://github.com/orgs/zon-org/projects/1`) as the single source of truth for pending work.
 
-If additional project skills exist under `.agents/skills/`, check their `SKILL.md` when their scope matches the task.
+If additional project skills exist under `.agents/skills/` (such as `java-springboot`, `java-springboot-testing`, or `error-handling-patterns`), check their `SKILL.md` when their scope matches the task.
 
 ## Language
 
