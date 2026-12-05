@@ -51,7 +51,7 @@ config/emission-factors.properties
 *.xlsx
 *.csv
 !samples/**/*.csv
-!docs/samples/nuestro/*.csv
+
 !samples/**/*.xlsx
 !src/test/resources/**/*.csv
 !src/test/resources/**/*.xlsx
