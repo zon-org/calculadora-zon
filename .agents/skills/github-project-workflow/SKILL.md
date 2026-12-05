@@ -1,0 +1,58 @@
+---
+name: workflow
+description: Coordinate repository skills, gh CLI operations, GitHub Issues, Pull Requests, and GitHub Project #1 (Calculadora) for zon-org.
+---
+
+# Workflow and Skills (`zon-org`)
+
+## 1. Applicable Skills & Precedence
+Before starting work or GitHub actions, read the applicable skills in `.agents/skills/`:
+
+- `issue-creation` (`.agents/skills/issue-creation/SKILL.md`): when filing issues for out-of-scope bugs, edge cases, or follow-up tasks.
+- `branch-pr` (`.agents/skills/branch-pr/SKILL.md`): when creating branches (`<type>/<description>` or `<type>/<issue-number>-<short-slug>`), writing conventional commits, and opening PRs using `.github/PULL_REQUEST_TEMPLATE.md`.
+- `chained-pr` (`.agents/skills/chained-pr/SKILL.md`): when a change exceeds ~400 changed lines and needs splitting or a `size:exception` note.
+- `github-project-workflow` (`.agents/skills/github-project-workflow/SKILL.md`): when creating/updating issues, PRs, or items in GitHub Project **Calculadora** (`https://github.com/orgs/zon-org/projects/1`).
+
+Follow `AGENTS.MD` and `PLAN-IMPLEMENTACION.md` rules first if any skill example conflicts with this repository's setup.
+
+## 2. Core Rules & Tooling
+* **Language:** Write all issue titles, issue descriptions, comments, and pull request descriptions in **English**. Keep commit subjects/bodies and code comments/Javadoc in **Spanish** as specified in `AGENTS.MD`.
+* **Traceability:** Never start implementation or non-code deliverables without a linked Issue or item in Project #1 (`Calculadora`).
+* **CLI Tooling:** Always use `gh` CLI for issues, pull requests, and Project V2 operations. Verify `gh` has the `project` scope (`gh auth refresh -s project`).
+* **Zero-Discovery ID Cache:** Check Section 5 before running `gh project` mutations. If any ID is `PENDING`, fetch it once via `gh project field-list 1 --owner zon-org --format json` and `gh project list --owner zon-org --format json`, then update Section 5.
+
+## 3. Repository & Area Placement
+* **Code & Technical Documentation (`Backend`, `Frontend`, `Infra`):**
+  * File the **Issue** in the corresponding code repository (`zon-org/<repo>`).
+  * Keep technical, architecture, setup, and API/component documentation **inside its own repository**.
+  * Set the Project `Area` field to `Backend`, `Frontend`, or `Infra` so it appears under the **Codigo** view.
+* **Reports, Presentations, Analysis & Research (`docs`):**
+  * Use the dedicated documentation repository (`zon-org/docs`) **only** for reports, presentations, feasibility/technical analysis, and research deliverables.
+  * File the Issue there and set Project `Area` to `docs` so it appears under the **Gestion** view.
+
+## 4. End-to-End Execution Workflow
+1. **Plan & Link:**
+   * Create the issue via `gh issue create --repo zon-org/<repo>` using `.github/ISSUE_TEMPLATE/task.yml`.
+   * Add the issue to Project #1 (`gh project item-add 1 --owner zon-org --url <issue-url>`) and set `Status: Todo` plus the corresponding `Area` via `gh project item-edit`.
+2. **Start Work:**
+   * Move the Project item `Status` to `In Progress` and assign the issue (`@me`).
+   * Create the branch following `branch-pr` and `AGENTS.MD` conventions.
+3. **Pull Request & Completion:**
+   * Open the PR against `main` using `.github/PULL_REQUEST_TEMPLATE.md` (and apply `chained-pr` rules if needed).
+   * Include `Closes #<issue-number>` under **Related Issue** so merging closes the issue and updates Project #1 to `Done`.
+
+## 5. Cached Project #1 IDs (`Calculadora`)
+> **Agent Instruction:** Replace `PENDING` values on first inspection and keep them cached here.
+
+* **Organization:** `zon-org`
+* **Project Number:** `1`
+* **Project Node ID:** `PENDING`
+* **Status Field ID:** `PENDING`
+  * `Todo` Option ID: `PENDING`
+  * `In Progress` Option ID: `PENDING`
+  * `Done` Option ID: `PENDING`
+* **Area Field ID:** `PENDING`
+  * `docs` Option ID: `PENDING`
+  * `Backend` Option ID: `PENDING`
+  * `Frontend` Option ID: `PENDING`
+  * `Infra` Option ID: `PENDING`
