@@ -71,9 +71,10 @@ Auto-labels: `bug`, `status:needs-review`
 #### Example — Bug Report via CLI
 
 ```bash
-gh issue create --template "bug_report.yml" \
-  --title "fix(scripts): setup.sh fails on zsh with glob error" \
-  --body "
+# 1. Write the body to a UTF-8 (no BOM) file first. Never pass multiline text
+#    with --body "...": the Windows console corrupts accents and collapses
+#    newlines (see AGENTS.MD). In PowerShell, author the file with the editor.
+cat > bug-body.md <<'EOF'
 ### Pre-flight Checks
 - [x] I have searched existing issues and this is not a duplicate
 - [x] I understand this issue needs status:approved before a PR can be opened
@@ -105,7 +106,11 @@ zsh
 \`\`\`
 zsh: no matches found: skills/*
 \`\`\`
-"
+EOF
+
+gh issue create --template "bug_report.yml" \
+  --title "fix(scripts): setup.sh fails on zsh with glob error" \
+  --body-file bug-body.md
 ```
 
 ---
@@ -134,9 +139,8 @@ Auto-labels: `enhancement`, `status:needs-review`
 #### Example — Feature Request via CLI
 
 ```bash
-gh issue create --template "feature_request.yml" \
-  --title "feat(scripts): add Codex support to setup.sh" \
-  --body "
+# 1. Write the body to a UTF-8 (no BOM) file first (see AGENTS.MD).
+cat > feature-body.md <<'EOF'
 ### Pre-flight Checks
 - [x] I have searched existing issues and this is not a duplicate
 - [x] I understand this issue needs status:approved before a PR can be opened
@@ -157,7 +161,11 @@ Scripts (setup, installation)
 
 ### Alternatives Considered
 Manually symlinking, but that defeats the purpose of the setup script.
-"
+EOF
+
+gh issue create --template "feature_request.yml" \
+  --title "feat(scripts): add Codex support to setup.sh" \
+  --body-file feature-body.md
 ```
 
 ---

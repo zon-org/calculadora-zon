@@ -19,6 +19,7 @@ Follow `AGENTS.MD` and the technical contract in `PLAN-IMPLEMENTACION.md` first 
 * **Language:** Write all issue titles, issue descriptions, comments, and pull request descriptions in **English**. Keep commit subjects/bodies and code comments/Javadoc in **Spanish** as specified in `AGENTS.MD`.
 * **Traceability:** Never start implementation or non-code deliverables without a linked Issue or item in Project #1 (`Calculadora`).
 * **CLI Tooling:** Always use `gh` CLI for issues, pull requests, and Project V2 operations. Verify `gh` has the `project` scope (`gh auth refresh -s project`).
+* **UTF-8 Safety:** On Windows, force UTF-8 before capturing `gh` output (`[Console]::OutputEncoding = [Text.UTF8Encoding]::new()`) and always rewrite bodies with `--body-file` from a UTF-8 (no BOM) file. Rebuilding a body from console-captured text without that corrupts accents into mojibake (`├║`, `Ôö£┬«`) and can collapse newlines. After any body change, run `pwsh -NoProfile -File scripts/check-issue-text.ps1 -Issue <n>`; exit 1 means corruption (see `AGENTS.MD`).
 * **Zero-Discovery ID Cache:** Check Section 5 before running `gh project` mutations. If any ID is `PENDING`, fetch it once via `gh project field-list 1 --owner zon-org --format json` and `gh project list --owner zon-org --format json`, then update Section 5.
 
 ## 3. Repository & Area Placement

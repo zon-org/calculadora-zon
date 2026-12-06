@@ -20,6 +20,25 @@ Before starting any task, read:
 
 If additional project skills exist under `.agents/skills/` (such as `java-springboot`, `java-springboot-testing`, or `error-handling-patterns`), check their `SKILL.md` when their scope matches the task.
 
+## GitHub text safety (MANDATORY)
+
+Issue and PR text is data, and the Windows console corrupts it. These rules are
+not optional:
+
+- Create or edit an issue/PR body **only** with `--body-file <path>`, where the
+  file was authored as a file (editor or `write` tool) in UTF-8 without BOM.
+  Never pass multiline text inline (`--body "..."`, here-strings, or variables
+  built from command output): accents become mojibake (`├║`, `Ôö£┬«`) and
+  newlines collapse into one line.
+- Set `[Console]::OutputEncoding = [Text.UTF8Encoding]::new()` in any PowerShell
+  session that reads `gh` output. Never capture a body into a variable and write
+  it back without that.
+- Run the checker after any body change:
+  `pwsh -NoProfile -File scripts/check-issue-text.ps1 -Issue <n>`
+  (or without `-Issue` for every open issue). Exit code 1 means corruption.
+- If the checker reports corruption, rebuild the body from a clean UTF-8 file.
+  Never try to repair mangled text in place.
+
 ## Language
 
 - Use English for new Java identifiers and test names.
