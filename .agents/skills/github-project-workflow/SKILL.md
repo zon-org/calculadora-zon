@@ -57,3 +57,13 @@ Follow `AGENTS.MD` and the technical contract in `PLAN-IMPLEMENTACION.md` first 
   * `front` Option ID: `64f90b2e`
   * `infra` Option ID: `8cf069d4`
   * `testing` Option ID: `de5d27fd`
+* **Priority (organization issue field, NOT a Project custom field):**
+  * Do **not** try `gh project item-edit` or `updateProjectV2Field`: the Project only *projects* the org issue field, so it reads as empty options and Projects mutations are rejected ("Only custom fields can be updated").
+  * Issue Field ID: `50837136` (node `IFSS_kgDOAwe2kA`)
+  * Options: `Urgent` = `89021477`, `High` = `89021479`, `Medium` = `89021481`, `Low` = `89021483`
+  * Set (REST, API version `2026-03-10`):
+    ```
+    echo '{"issue_field_values":[{"field_id":50837136,"value":"High"}]}' | gh api repos/zon-org/<repo>/issues/<n>/issue-field-values -X POST -H "X-GitHub-Api-Version: 2026-03-10" --input -
+    ```
+  * Read: `gh api repos/zon-org/<repo>/issues/<n>/issue-field-values -H "X-GitHub-Api-Version: 2026-03-10"`
+  * Legacy backfill: issues #3–#23 carry a `P0`–`P3` title prefix; map `P0`→`Urgent`, `P1`→`High`, `P2`→`Medium`, `P3`→`Low`.
