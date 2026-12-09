@@ -18,6 +18,9 @@ Follow `AGENTS.MD` and the technical contract in `PLAN-IMPLEMENTACION.md` first 
 ## 2. Core Rules & Tooling
 * **Language:** Write all issue titles, issue descriptions, comments, and pull request descriptions in **English**. Keep commit subjects/bodies and code comments/Javadoc in **Spanish** as specified in `AGENTS.MD`.
 * **Traceability:** Never start implementation or non-code deliverables without a linked Issue or item in Project #1 (`Calculadora`).
+* **Draft-first for repo-less tasks:** Decide the owning repository before creating an issue.
+  * **Repository known** → create the issue with `gh issue create --repo zon-org/<repo>` and add it to Project #1.
+  * **No repository yet** → create a **draft item** in Project #1 (`gh project item-create 1 --owner zon-org --title "<title>" --body "<body>"`). Keep it as a draft so it can be linked or converted to the correct repository issue later (`convertProjectV2DraftIssueItemToIssue`). Never file it in an arbitrary repository.
 * **CLI Tooling:** Always use `gh` CLI for issues, pull requests, and Project V2 operations. Verify `gh` has the `project` scope (`gh auth refresh -s project`).
 * **UTF-8 Safety:** On Windows, force UTF-8 before capturing `gh` output (`[Console]::OutputEncoding = [Text.UTF8Encoding]::new()`) and always rewrite bodies with `--body-file` from a UTF-8 (no BOM) file. Rebuilding a body from console-captured text without that corrupts accents into mojibake (`├║`, `Ôö£┬«`) and can collapse newlines. After any body change, run `pwsh -NoProfile -File scripts/check-issue-text.ps1 -Issue <n>`; exit 1 means corruption (see `AGENTS.MD`).
 * **Zero-Discovery ID Cache:** Check Section 5 before running `gh project` mutations. If any ID is `PENDING`, fetch it once via `gh project field-list 1 --owner zon-org --format json` and `gh project list --owner zon-org --format json`, then update Section 5.
@@ -33,8 +36,9 @@ Follow `AGENTS.MD` and the technical contract in `PLAN-IMPLEMENTACION.md` first 
 
 ## 4. End-to-End Execution Workflow
 1. **Plan & Link:**
-   * Create the issue via `gh issue create --repo zon-org/<repo>` using `.github/ISSUE_TEMPLATE/task.yml`.
-   * Add the issue to Project #1 (`gh project item-add 1 --owner zon-org --url <issue-url>`) and set `Status: Todo` plus the corresponding `Area` via `gh project item-edit`.
+   * Decide the owning repository first.
+   * **No repository yet:** create a **draft item** in Project #1 (`gh project item-create 1 --owner zon-org --title "<title>" --body "<body>"`). It starts in `Status: Todo`; keep it as a draft and convert/link it to the real issue once the repository is chosen (`convertProjectV2DraftIssueItemToIssue`).
+   * **Repository known:** create the issue via `gh issue create --repo zon-org/<repo>` using `.github/ISSUE_TEMPLATE/task.yml`, add it to Project #1 (`gh project item-add 1 --owner zon-org --url <issue-url>`), and set `Status: Todo` plus the corresponding `Area` via `gh project item-edit`.
 2. **Start Work:**
    * Move the Project item `Status` to `In Progress` and assign the issue (`@me`).
    * Create the branch following `branch-pr` and `AGENTS.MD` conventions.
